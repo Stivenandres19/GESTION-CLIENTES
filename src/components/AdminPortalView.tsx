@@ -56,6 +56,11 @@ export function AdminPortalView({ user, onLogout }: AdminPortalViewProps) {
   const [resetTarget, setResetTarget] = useState<AdvisorTenant | null>(null);
   const [newPassword, setNewPassword] = useState('');
 
+  // Own Admin Password Change Modal
+  const [showOwnPassModal, setShowOwnPassModal] = useState(false);
+  const [ownPassForm, setOwnPassForm] = useState({ currentPassword: '', newPassword: '' });
+  const [savingOwnPass, setSavingOwnPass] = useState(false);
+
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
@@ -183,6 +188,24 @@ export function AdminPortalView({ user, onLogout }: AdminPortalViewProps) {
     }
   };
 
+  const handleChangeOwnPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingOwnPass(true);
+    try {
+      await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify(ownPassForm),
+      });
+      setShowOwnPassModal(false);
+      setOwnPassForm({ currentPassword: '', newPassword: '' });
+      showToast('Tu contraseña de Administrador fue actualizada.');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña');
+    } finally {
+      setSavingOwnPass(false);
+    }
+  };
+
   const handleDeleteAdvisor = async (adv: AdvisorTenant) => {
     if (
       !confirm(
@@ -220,11 +243,19 @@ export function AdminPortalView({ user, onLogout }: AdminPortalViewProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block text-right">
+          <div className="flex items-center gap-2.5">
+            <div className="hidden sm:block text-right mr-1">
               <div className="text-xs font-semibold text-[#F6F4EF]">{user.nombre}</div>
               <div className="font-mono text-[10px] text-[#9A9589]">{user.email}</div>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowOwnPassModal(true)}
+              className="px-3 py-1.5 rounded-[4px] bg-[#252421] hover:bg-[#0F5C47] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Cambiar mi contraseña de administrador"
+            >
+              <KeyRound className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Mi clave</span>
+            </button>
             <button
               type="button"
               onClick={onLogout}
@@ -707,6 +738,51 @@ export function AdminPortalView({ user, onLogout }: AdminPortalViewProps) {
                 </button>
                 <button type="submit" className="btn-ink text-sm">
                   Actualizar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Change Own Admin Password Modal */}
+      {showOwnPassModal && (
+        <div className="fixed inset-0 z-50 bg-[#141413]/50 flex items-center justify-center p-4 animate-fade">
+          <div className="surface-card-strong w-full max-w-sm p-6 animate-modal">
+            <div className="flex items-center justify-between pb-3 border-b border-[#EFECE4]">
+              <h3 className="font-display text-lg font-semibold">Cambiar Mi Contraseña</h3>
+              <button type="button" onClick={() => setShowOwnPassModal(false)} className="btn-ghost p-1.5">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleChangeOwnPassword} className="mt-4 space-y-3.5">
+              <div>
+                <label className="block micro-label mb-1">Contraseña actual *</label>
+                <input
+                  required
+                  type="password"
+                  className="field-input"
+                  value={ownPassForm.currentPassword}
+                  onChange={(e) => setOwnPassForm({ ...ownPassForm, currentPassword: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block micro-label mb-1">Nueva contraseña segura *</label>
+                <input
+                  required
+                  minLength={6}
+                  type="password"
+                  className="field-input"
+                  placeholder="Mínimo 6 caracteres"
+                  value={ownPassForm.newPassword}
+                  onChange={(e) => setOwnPassForm({ ...ownPassForm, newPassword: e.target.value })}
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowOwnPassModal(false)} className="btn-ghost text-sm">
+                  Cancelar
+                </button>
+                <button type="submit" disabled={savingOwnPass} className="btn-emerald text-sm">
+                  {savingOwnPass ? 'Guardando...' : 'Guardar clave'}
                 </button>
               </div>
             </form>

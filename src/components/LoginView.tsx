@@ -7,33 +7,6 @@ interface LoginViewProps {
   onSuccess: (user: User) => void;
 }
 
-const DEMO_ACCOUNTS = [
-  {
-    label: 'Administrador del Sistema',
-    tag: 'ADMIN MULTITENANT',
-    email: 'admin@sggestion.com',
-    pass: 'admin123',
-    desc: 'Crea y gestiona asesores y métricas globales.',
-    accent: 'border-l-[#141413]',
-  },
-  {
-    label: 'Camila Restrepo',
-    tag: 'ASESORA · ZONA NORTE',
-    email: 'camila@sggestion.com',
-    pass: 'asesor123',
-    desc: 'Cartera aislada: Andalucía, Laureles, Belén, San Javier.',
-    accent: 'border-l-[#0F5C47]',
-  },
-  {
-    label: 'Andrés Morales',
-    tag: 'ASESOR · ZONA SUR',
-    email: 'andres@sggestion.com',
-    pass: 'asesor123',
-    desc: 'Cartera aislada: Envigado y Sabaneta (cero mezcla).',
-    accent: 'border-l-[#C84B31]',
-  },
-];
-
 export function LoginView({ onSuccess }: LoginViewProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -112,7 +85,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
           <div className="micro-label mb-2">Acceso Seguro</div>
           <h2 className="font-display text-3xl font-semibold text-[#141413]">Inicia sesión</h2>
           <p className="text-sm text-[#5E5B53] mt-1.5">
-            Ingresa con las credenciales creadas por el administrador del sistema.
+            Ingresa con las credenciales asignadas por el administrador del sistema.
           </p>
 
           <form onSubmit={onSubmit} className="mt-7 space-y-4">
@@ -123,6 +96,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="asesor@empresa.com"
@@ -138,6 +112,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -158,36 +133,12 @@ export function LoginView({ onSuccess }: LoginViewProps) {
             </button>
           </form>
 
-          {/* Fast Demo Tenant Switcher */}
-          <div className="mt-9 pt-7 border-t border-[#DFDAD0]">
-            <div className="flex items-center justify-between mb-3">
-              <span className="micro-label">Entornos de demostración</span>
-              <span className="font-mono text-[11px] text-[#8C877B]">1 clic para probar</span>
-            </div>
-            <div className="space-y-2.5">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setEmail(acc.email);
-                    setPassword(acc.pass);
-                    handleLogin(acc.email, acc.pass);
-                  }}
-                  className={`w-full text-left surface-card-interactive border-l-4 ${acc.accent} p-3 flex items-center justify-between gap-3 group`}
-                >
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5E5B53]">
-                      {acc.tag}
-                    </div>
-                    <div className="text-sm font-semibold text-[#141413] truncate">{acc.label}</div>
-                    <div className="text-xs text-[#5E5B53] truncate mt-0.5">{acc.desc}</div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#8C877B] shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#141413]" />
-                </button>
-              ))}
-            </div>
+          <div className="mt-8 pt-6 border-t border-[#DFDAD0] flex items-start gap-3 text-xs text-[#5E5B53]">
+            <ShieldCheck className="w-4 h-4 text-[#0F5C47] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              Acceso privado y cifrado. Si deseas solicitar una prueba gratuita o activar tu espacio de asesor,
+              comunícate con el administrador de <strong className="text-[#141413]">SG Gestión de Clientes</strong>.
+            </p>
           </div>
         </div>
       </div>
