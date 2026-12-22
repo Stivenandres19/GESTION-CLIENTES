@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
 import { createClient } from '@libsql/client/web';
 import { normalizeText, formatISODate, addMonthsSafe, generateInstallments } from './utils.js';
 
@@ -20,6 +19,7 @@ if (isCloud) {
     authToken: tursoToken || undefined,
   });
 } else {
+  const { DatabaseSync } = await import('node:sqlite');
   const dataDir = path.join(__dirname, 'data');
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
